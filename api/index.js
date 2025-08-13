@@ -16,15 +16,17 @@ dotenv.config();
 const app = express();
 
 // Middleware
-app.use(cors({
-    origin: [
-        'http://localhost:3000',
-        'http://localhost:4000',
-        'https://simplestore-client.vercel.app',
-        'https://simplestore-admin.vercel.app'
-    ],
-    credentials: true
-}));
+app.use(
+    cors({
+        origin: [
+            'http://localhost:3000',
+            'http://localhost:4000',
+            'https://simplestore-client.vercel.app',
+            'https://simplestore-admin.vercel.app',
+        ],
+        credentials: true,
+    }),
+);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -43,7 +45,7 @@ const connectToDatabase = async () => {
             useNewUrlParser: true,
             useUnifiedTopology: true,
         });
-        
+
         cachedConnection = connection;
         console.log('Connected to MongoDB');
         return connection;
@@ -62,11 +64,11 @@ app.use('/api/analytics', analyticsRoutes);
 
 // Health check route
 app.get('/', (req, res) => {
-    res.json({ 
+    res.json({
         message: 'SimpleStore API is running!',
         version: '1.0.0',
         environment: process.env.NODE_ENV || 'development',
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
     });
 });
 
@@ -80,8 +82,8 @@ app.get('/api', (req, res) => {
             products: '/api/products',
             orders: '/api/orders',
             users: '/api/users',
-            analytics: '/api/analytics'
-        }
+            analytics: '/api/analytics',
+        },
     });
 });
 
@@ -89,13 +91,7 @@ app.get('/api', (req, res) => {
 app.use('*', (req, res) => {
     res.status(404).json({
         message: `Route ${req.originalUrl} not found`,
-        availableRoutes: [
-            '/api/auth',
-            '/api/products', 
-            '/api/orders',
-            '/api/users',
-            '/api/analytics'
-        ]
+        availableRoutes: ['/api/auth', '/api/products', '/api/orders', '/api/users', '/api/analytics'],
     });
 });
 
@@ -104,7 +100,7 @@ app.use((err, req, res, next) => {
     console.error('Error:', err);
     res.status(500).json({
         message: 'Internal server error',
-        error: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong'
+        error: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong',
     });
 });
 
@@ -113,14 +109,14 @@ module.exports = async (req, res) => {
     try {
         // Ensure database connection
         await connectToDatabase();
-        
+
         // Handle the request
         return app(req, res);
     } catch (error) {
         console.error('Serverless function error:', error);
         return res.status(500).json({
             message: 'Database connection failed',
-            error: process.env.NODE_ENV === 'development' ? error.message : 'Internal server error'
+            error: process.env.NODE_ENV === 'development' ? error.message : 'Internal server error',
         });
     }
 };

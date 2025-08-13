@@ -4,37 +4,41 @@ A professional e-commerce backend API built with Node.js, Express, and MongoDB.
 
 ## Features
 
-- 🔐 JWT Authentication
-- 🛍️ Product Management
-- 📦 Order Processing
-- 👥 User Management
-- 📊 Analytics Dashboard
-- 🔒 Security Middleware
-- 📝 Request Logging
-- ⚡ Serverless Ready (Vercel)
+-   🔐 JWT Authentication
+-   🛍️ Product Management
+-   📦 Order Processing
+-   👥 User Management
+-   📊 Analytics Dashboard
+-   🔒 Security Middleware
+-   📝 Request Logging
+-   ⚡ Serverless Ready (Vercel)
 
 ## Quick Start
 
 ### Local Development
 
 1. Clone the repository
+
 ```bash
 git clone https://github.com/azmarifdev/simplestore-server.git
 cd simplestore-server
 ```
 
 2. Install dependencies
+
 ```bash
 npm install
 ```
 
 3. Set up environment variables
+
 ```bash
 cp .env.example .env
 # Edit .env with your configurations
 ```
 
 4. Start development server
+
 ```bash
 npm run dev
 ```
@@ -44,61 +48,68 @@ npm run dev
 #### Deploy to Vercel
 
 1. Install Vercel CLI
+
 ```bash
 npm i -g vercel
 ```
 
 2. Deploy
+
 ```bash
 vercel --prod
 ```
 
 3. Set environment variables in Vercel dashboard:
-   - `MONGODB_URI`
-   - `JWT_SECRET`
-   - `NODE_ENV=production`
+    - `MONGODB_URI`
+    - `JWT_SECRET`
+    - `NODE_ENV=production`
 
 ## API Endpoints
 
 ### Authentication
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - User login
-- `POST /api/auth/admin/login` - Admin login
-- `GET /api/auth/verify` - Verify token
+
+-   `POST /api/auth/register` - Register new user
+-   `POST /api/auth/login` - User login
+-   `POST /api/auth/admin/login` - Admin login
+-   `GET /api/auth/verify` - Verify token
 
 ### Products
-- `GET /api/products` - Get all products
-- `GET /api/products/:id` - Get product by ID
-- `POST /api/products` - Create product (Admin)
-- `PUT /api/products/:id` - Update product (Admin)
-- `DELETE /api/products/:id` - Delete product (Admin)
+
+-   `GET /api/products` - Get all products
+-   `GET /api/products/:id` - Get product by ID
+-   `POST /api/products` - Create product (Admin)
+-   `PUT /api/products/:id` - Update product (Admin)
+-   `DELETE /api/products/:id` - Delete product (Admin)
 
 ### Orders
-- `GET /api/orders` - Get all orders (Admin)
-- `GET /api/orders/:id` - Get order by ID
-- `POST /api/orders` - Create order
-- `PUT /api/orders/:id` - Update order status
+
+-   `GET /api/orders` - Get all orders (Admin)
+-   `GET /api/orders/:id` - Get order by ID
+-   `POST /api/orders` - Create order
+-   `PUT /api/orders/:id` - Update order status
 
 ### Users
-- `GET /api/users` - Get all users (Admin)
-- `GET /api/users/:id` - Get user by ID
-- `PUT /api/users/:id` - Update user
-- `DELETE /api/users/:id` - Delete user
+
+-   `GET /api/users` - Get all users (Admin)
+-   `GET /api/users/:id` - Get user by ID
+-   `PUT /api/users/:id` - Update user
+-   `DELETE /api/users/:id` - Delete user
 
 ### Analytics
-- `GET /api/analytics/dashboard` - Dashboard stats
-- `GET /api/analytics/sales` - Sales analytics
-- `GET /api/analytics/products` - Product analytics
-- `GET /api/analytics/users` - User analytics
+
+-   `GET /api/analytics/dashboard` - Dashboard stats
+-   `GET /api/analytics/sales` - Sales analytics
+-   `GET /api/analytics/products` - Product analytics
+-   `GET /api/analytics/users` - User analytics
 
 ## Environment Variables
 
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `MONGODB_URI` | MongoDB connection string | Yes |
-| `JWT_SECRET` | JWT secret key | Yes |
-| `NODE_ENV` | Environment (development/production) | No |
-| `PORT` | Server port | No |
+| Variable      | Description                          | Required |
+| ------------- | ------------------------------------ | -------- |
+| `MONGODB_URI` | MongoDB connection string            | Yes      |
+| `JWT_SECRET`  | JWT secret key                       | Yes      |
+| `NODE_ENV`    | Environment (development/production) | No       |
+| `PORT`        | Server port                          | No       |
 
 ## Project Structure
 
