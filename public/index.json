@@ -1,14 +1,14 @@
 {
-  "message": "SimpleStore API Server",
-  "status": "operational",
-  "version": "1.0.0",
-  "endpoints": {
-    "documentation": "https://github.com/azmarifdev/simplestore-server#api-endpoints",
-    "health": "/",
-    "products": "/api/products",
-    "auth": "/api/auth",
-    "orders": "/api/orders",
-    "users": "/api/users",
-    "analytics": "/api/analytics"
-  }
+    "message": "SimpleStore API Server",
+    "status": "operational",
+    "version": "1.0.0",
+    "endpoints": {
+        "documentation": "https://github.com/azmarifdev/simplestore-server#api-endpoints",
+        "health": "/",
+        "products": "/api/products",
+        "auth": "/api/auth",
+        "orders": "/api/orders",
+        "users": "/api/users",
+        "analytics": "/api/analytics"
+    }
 }
