@@ -5,52 +5,74 @@ const cors = require('cors');
 const app = express();
 
 // Middleware
-app.use(cors({
-    origin: [
-        'http://localhost:3000',
-        'http://localhost:4000', 
-        'https://simplestore-client.vercel.app',
-        'https://simplestore-admin.vercel.app'
-    ],
-    credentials: true
-}));
+app.use(
+    cors({
+        origin: [
+            'http://localhost:3000',
+            'http://localhost:4000',
+            'https://simplestore-client.vercel.app',
+            'https://simplestore-admin.vercel.app',
+        ],
+        credentials: true,
+    }),
+);
 app.use(express.json({ limit: '10mb' }));
 
 // MongoDB connection with caching for serverless
 let cachedConnection = null;
 
 const connectToDatabase = async () => {
-    if (cachedConnection) {
+    if (cachedConnection && mongoose.connection.readyState === 1) {
+        console.log('Using cached MongoDB connection');
         return cachedConnection;
     }
 
     try {
         const mongoUri = process.env.MONGODB_URI;
-        
+
         if (!mongoUri) {
             throw new Error('MONGODB_URI environment variable is not set');
         }
 
+        console.log('Connecting to MongoDB...');
+
         const connection = await mongoose.connect(mongoUri, {
             bufferCommands: false,
-            bufferMaxEntries: 0,
+            // Modern mongoose options
+            serverSelectionTimeoutMS: 5000,
+            socketTimeoutMS: 45000,
+            maxPoolSize: 10,
+            minPoolSize: 1,
         });
 
         cachedConnection = connection;
         console.log('MongoDB connected successfully');
+
+        // Add connection event listeners
+        mongoose.connection.on('error', (err) => {
+            console.error('MongoDB connection error:', err);
+        });
+
+        mongoose.connection.on('disconnected', () => {
+            console.log('MongoDB disconnected');
+            cachedConnection = null;
+        });
+
         return connection;
     } catch (error) {
         console.error('MongoDB connection error:', error);
+        cachedConnection = null;
         throw error;
     }
 };
 
 // Import local routes (same directory)
-let authRoutes, productRoutes;
+let authRoutes, productRoutes, healthHandler;
 
 try {
     authRoutes = require('./auth');
     productRoutes = require('./products');
+    healthHandler = require('./health');
     console.log('Local routes imported successfully');
 } catch (error) {
     console.error('Local route import error:', error);
@@ -72,6 +94,11 @@ if (authRoutes) {
 }
 if (productRoutes) {
     app.use('/api/products', productRoutes);
+}
+
+// Health check route
+if (healthHandler) {
+    app.get('/api/health', healthHandler);
 }
 
 // Fallback routes for missing endpoints
@@ -98,8 +125,8 @@ app.get('/', (req, res) => {
         env_check: {
             mongodb_uri: !!process.env.MONGODB_URI,
             jwt_secret: !!process.env.JWT_SECRET,
-            node_env: process.env.NODE_ENV
-        }
+            node_env: process.env.NODE_ENV,
+        },
     });
 });
 
@@ -109,13 +136,7 @@ app.get('/api', (req, res) => {
         message: 'SimpleStore API',
         version: '1.0.0',
         status: 'operational',
-        endpoints: [
-            '/api/auth',
-            '/api/products', 
-            '/api/orders',
-            '/api/users',
-            '/api/analytics'
-        ]
+        endpoints: ['/api/auth', '/api/products', '/api/orders', '/api/users', '/api/analytics'],
     });
 });
 
@@ -127,8 +148,8 @@ app.get('/api/test', (req, res) => {
         env: {
             node_env: process.env.NODE_ENV,
             mongodb_uri_exists: !!process.env.MONGODB_URI,
-            jwt_secret_exists: !!process.env.JWT_SECRET
-        }
+            jwt_secret_exists: !!process.env.JWT_SECRET,
+        },
     });
 });
 
@@ -136,7 +157,16 @@ app.get('/api/test', (req, res) => {
 app.use('*', (req, res) => {
     res.status(404).json({
         message: `Route ${req.originalUrl} not found`,
-        availableRoutes: ['/', '/api', '/api/test', '/api/auth', '/api/products', '/api/orders', '/api/users', '/api/analytics']
+        availableRoutes: [
+            '/',
+            '/api',
+            '/api/test',
+            '/api/auth',
+            '/api/products',
+            '/api/orders',
+            '/api/users',
+            '/api/analytics',
+        ],
     });
 });
 
@@ -146,7 +176,7 @@ app.use((err, req, res, next) => {
     res.status(500).json({
         message: 'Internal server error',
         error: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong',
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
     });
 });
 
@@ -154,7 +184,7 @@ app.use((err, req, res, next) => {
 module.exports = async (req, res) => {
     try {
         console.log(`Request: ${req.method} ${req.url}`);
-        
+
         // Try to connect to database
         try {
             await connectToDatabase();
@@ -163,7 +193,7 @@ module.exports = async (req, res) => {
             return res.status(500).json({
                 message: 'Database connection failed',
                 error: dbError.message,
-                timestamp: new Date().toISOString()
+                timestamp: new Date().toISOString(),
             });
         }
 
@@ -171,12 +201,12 @@ module.exports = async (req, res) => {
         return app(req, res);
     } catch (error) {
         console.error('Serverless function error:', error);
-        
+
         return res.status(500).json({
             message: 'Serverless function crashed',
             error: error.message,
             stack: process.env.NODE_ENV === 'development' ? error.stack : undefined,
-            timestamp: new Date().toISOString()
+            timestamp: new Date().toISOString(),
         });
     }
 };

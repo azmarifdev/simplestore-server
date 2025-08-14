@@ -23,11 +23,9 @@ router.post('/admin/login', async (req, res) => {
         }
 
         // Generate JWT
-        const token = jwt.sign(
-            { userId: 'admin', isAdmin: true },
-            process.env.JWT_SECRET || 'fallback-secret',
-            { expiresIn: '7d' }
-        );
+        const token = jwt.sign({ userId: 'admin', isAdmin: true }, process.env.JWT_SECRET || 'fallback-secret', {
+            expiresIn: '7d',
+        });
 
         res.json({
             message: 'Admin login successful',
@@ -36,8 +34,8 @@ router.post('/admin/login', async (req, res) => {
                 id: 'admin',
                 name: 'Admin User',
                 email: ADMIN_EMAIL,
-                isAdmin: true
-            }
+                isAdmin: true,
+            },
         });
     } catch (error) {
         console.error('Auth error:', error);
@@ -62,8 +60,8 @@ router.get('/verify', (req, res) => {
                     id: 'admin',
                     name: 'Admin User',
                     email: 'admin@simplestore.com',
-                    isAdmin: true
-                }
+                    isAdmin: true,
+                },
             });
         }
 
